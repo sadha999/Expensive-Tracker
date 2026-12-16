@@ -132,20 +132,36 @@ class ExpenseManager: ObservableObject {
     
     var remainingBudget: Double {
         
-        monthlyBudget - totalSpent
+        monthlyBudget - currentMonthSpent
         
     }
     
     var budgetProgress: Double {
         
         min(
-            totalSpent / monthlyBudget,
+            max(0, currentMonthSpent / monthlyBudget),
             1.0
         )
         
     }
     
     
+    // MARK: - Financial Intelligence
+
+    var currentMonthSpent: Double {
+        financialSnapshot().spent
+    }
+
+    func financialSnapshot(now: Date = Date(), calendar: Calendar = .current) -> FinancialSnapshot {
+        let day = calendar.component(.day, from: now)
+        let days = calendar.range(of: .day, in: .month, for: now)?.count ?? 30
+        let spent = expenses.filter {
+            calendar.isDate($0.date, equalTo: now, toGranularity: .month)
+        }.reduce(0) { $0 + $1.amount }
+        return FinancialSnapshot(budget: monthlyBudget, spent: spent,
+                                 elapsedDays: day, monthDays: days)
+    }
+
     // MARK: - Load Expenses
     
     private func loadExpenses() {
@@ -225,4 +241,22 @@ class ExpenseManager: ObservableObject {
     }
     
     
+}
+
+struct FinancialSnapshot {
+    let budget: Double
+    let spent: Double
+    let elapsedDays: Int
+    let monthDays: Int
+
+    var daysRemaining: Int { max(1, monthDays - elapsedDays + 1) }
+    var dailyAllowance: Double { max(0, budget - spent) / Double(daysRemaining) }
+    var projectedSpending: Double { spent / Double(max(1, elapsedDays)) * Double(monthDays) }
+    var projectedSurplus: Double { budget - projectedSpending }
+    var insight: String {
+        if budget <= 0 { return "Set a monthly budget to calculate your allowance." }
+        if spent > budget { return "You have exceeded your monthly budget." }
+        if projectedSurplus < 0 { return "Your current spending pace may exceed your monthly budget." }
+        return "You are on track to stay within your budget at your current spending pace."
+    }
 }

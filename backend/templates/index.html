@@ -4,6 +4,18 @@
 <header class="dash-header"><div><p id="dash-greeting">Welcome back</p><h1>Hello, {{ username }}!</h1><p>Take control of your finances.</p></div><a class="dash-avatar" href="{{ url_for('profile') }}" aria-label="Profile">{{ username[:1]|upper }}</a></header>
 <section class="dash-budget"><p>Monthly budget · {{ month_label }}</p><h2>₹{{ '{:,.2f}'.format(budget) }}</h2><div class="dash-pair"><div><small>Spent this month</small><strong>₹{{ '{:,.2f}'.format(total) }}</strong></div><div><small>Remaining</small><strong>₹{{ '{:,.2f}'.format(remaining) }}</strong></div></div>
 <progress max="100" value="{{ progress }}" aria-label="Budget used"></progress><div class="dash-pair"><small>{{ '%.2f'|format(percent) }}% used</small><small>{% if not budget %}Set a budget{% elif overspent %}Over by ₹{{ '{:,.2f}'.format(overspent) }}{% else %}Within budget ✓{% endif %}</small></div></section>
+<section class="fi-panel" aria-labelledby="fi-heading">
+  <h2 id="fi-heading">Financial Intelligence</h2>
+  {% if intelligence.daily_allowance is not none %}
+  <div class="fi-allowance"><small>Safe to spend today</small><strong>₹{{ '{:,.2f}'.format(intelligence.daily_allowance) }}</strong><p>{{ intelligence.days_remaining }} days remaining, including today</p></div>
+  {% else %}<p class="fi-note">Set a monthly budget to unlock your daily allowance.</p>{% endif %}
+  <div class="fi-grid">
+    <div><small>Projected monthly spending</small><strong>₹{{ '{:,.2f}'.format(intelligence.projected) }}</strong></div>
+    {% if intelligence.surplus is not none %}<div><small>Projected {{ 'overspending' if intelligence.surplus < 0 else 'surplus' }}</small><strong class="{{ 'fi-warning' if intelligence.surplus < 0 else '' }}">₹{{ '{:,.2f}'.format(intelligence.surplus|abs) }}</strong></div>{% endif %}
+  </div>
+  {% if budget > 0 %}<p class="fi-note {{ 'fi-warning' if overspent or intelligence.surplus < 0 else '' }}">{% if overspent %}You have exceeded your budget. Review non-essential expenses.{% elif intelligence.surplus < 0 %}Your current spending pace may exceed your budget.{% else %}You are on track to stay within your budget at your current spending pace.{% endif %}</p>{% endif %}
+  <p class="fi-disclaimer">Estimates use recorded monthly expenses and assume a steady spending rate. Upcoming bills are not reserved.</p>
+</section>
 <div class="dash-actions"><a href="{{ url_for('add') }}"><span>⊕</span>Add Expense</a><a href="#dash-budget-form"><span>₹</span>Set Budget</a></div>
 <section class="dash-panel" id="dash-budget-form"><h2>Set monthly budget</h2>{% if request.args.get('budget_error') %}<p>Enter a valid non-negative amount.</p>{% endif %}<form method="post" action="{{ url_for('set_budget') }}"><label for="budget">Budget amount (₹)</label><input id="budget" name="budget" type="number" min="0" step="0.01" value="{{ budget if budget else '' }}" required><button>Save Budget</button></form></section>
 <section class="dash-panel"><h2>Transactions</h2><form method="get" class="dash-filter"><input name="search" aria-label="Search expenses" placeholder="Search expenses" value="{{ search }}"><input name="category" aria-label="Filter category" placeholder="Category" value="{{ category }}"><button>Filter</button><a href="{{ url_for('index') }}">Clear filters</a></form>

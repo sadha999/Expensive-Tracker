@@ -12,8 +12,9 @@
 <div class="card">
     <h2>Prediction 🔮</h2>
 
-    {% if prediction %}
-        <p>You may spend approximately ₹{{ prediction|round(2) }} this month</p>
+    {% if prediction is not none %}
+        <p>You may spend approximately ₹{{ '{:,.2f}'.format(prediction) }} this month</p>
+        <p class="fi-disclaimer">Estimate based on the current spending pace and actual calendar month length.</p>
     {% else %}
         <p>No prediction available yet</p>
     {% endif %}

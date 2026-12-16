@@ -64,7 +64,7 @@ struct AnalyticsView: View {
             return 0
         }
 
-        return (expenseManager.totalSpent / expenseManager.monthlyBudget) * 100
+        return (expenseManager.currentMonthSpent / expenseManager.monthlyBudget) * 100
     }
     
     var currentMonthExpenses: Double {
@@ -115,6 +115,8 @@ struct AnalyticsView: View {
                 .background(Color(.systemGray6))
                 .cornerRadius(20)
                 
+                FinancialIntelligenceCard(expenseManager: expenseManager)
+
                 // 👇 Budget Performance Card goes here
 
                 VStack(alignment: .leading, spacing: 15) {
@@ -138,13 +140,13 @@ struct AnalyticsView: View {
 
                     if budgetPercentage > 100 {
 
-                        Text("⚠️ Budget exceeded by ₹\(Int(expenseManager.totalSpent - expenseManager.monthlyBudget))")
+                        Text("⚠️ Budget exceeded by ₹\(Int(expenseManager.currentMonthSpent - expenseManager.monthlyBudget))")
                             .foregroundColor(.red)
                             .fontWeight(.semibold)
 
                     } else {
 
-                        Text("✅ Remaining Budget: ₹\(Int(expenseManager.monthlyBudget - expenseManager.totalSpent))")
+                        Text("✅ Remaining Budget: ₹\(Int(expenseManager.monthlyBudget - expenseManager.currentMonthSpent))")
                             .foregroundColor(.green)
                             .fontWeight(.semibold)
 

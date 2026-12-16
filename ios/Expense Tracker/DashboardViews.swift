@@ -105,7 +105,7 @@ struct DashboardView: View {
                                 .font(.caption)
                                 .foregroundColor(.white.opacity(0.8))
 
-                            Text("₹\(Int(expenseManager.totalSpent))")
+                            Text("₹\(Int(expenseManager.currentMonthSpent))")
                                 .font(.headline)
                                 .foregroundColor(.white)
 
@@ -139,7 +139,7 @@ struct DashboardView: View {
                             .tint(.white)
                             .scaleEffect(x: 1, y: 2)
 
-                        Text("\(Int(expenseManager.budgetProgress * 100))% of budget used")
+                        Text(String(format: "%.2f%% of budget used", expenseManager.currentMonthSpent / expenseManager.monthlyBudget * 100))
                             .font(.caption)
                             .foregroundColor(.white.opacity(0.9))
 
@@ -157,6 +157,8 @@ struct DashboardView: View {
                 .cornerRadius(25)
                 .shadow(radius: 8)
 
+
+                FinancialIntelligenceCard(expenseManager: expenseManager)
 
                 // MARK: Add Expense Button
 
@@ -337,4 +339,63 @@ struct DashboardView: View {
             .environmentObject(ExpenseManager())
     }
     .navigationBarBackButtonHidden(true)
+}
+
+// Shared by Dashboard and Analytics.
+struct FinancialIntelligenceCard: View {
+    @ObservedObject var expenseManager: ExpenseManager
+
+    private func money(_ value: Double) -> String {
+        value.formatted(.currency(code: "INR").locale(Locale(identifier: "en_IN")))
+    }
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let snapshot = expenseManager.financialSnapshot(now: context.date)
+            VStack(alignment: .leading, spacing: 14) {
+                Label("Financial Intelligence", systemImage: "chart.line.uptrend.xyaxis")
+                    .font(.headline)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Safe to spend today").font(.subheadline)
+                    Text(snapshot.budget > 0 ? money(snapshot.dailyAllowance) : "Set a budget")
+                        .font(.system(size: 32, weight: .bold))
+                        .minimumScaleFactor(0.5)
+                    Text("\(snapshot.daysRemaining) days remaining, including today")
+                        .font(.caption)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Color(red: 0.06, green: 0.30, blue: 0.21))
+                .cornerRadius(18)
+                HStack(alignment: .top, spacing: 10) {
+                    metric("Projected spending", money(snapshot.projectedSpending), color: .primary)
+                    metric(snapshot.projectedSurplus < 0 ? "Projected overspending" : "Projected surplus",
+                           snapshot.budget > 0 ? money(abs(snapshot.projectedSurplus)) : "—",
+                           color: snapshot.projectedSurplus < 0 ? .red : .green)
+                }
+                Text(snapshot.insight)
+                    .font(.subheadline)
+                    .foregroundStyle(snapshot.projectedSurplus < 0 ? Color.red : Color.green)
+                Text("Estimates assume a steady spending rate. Upcoming bills are not reserved.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground))
+            .cornerRadius(22)
+        }
+    }
+
+    private func metric(_ title: String, _ value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(value).font(.headline).foregroundStyle(color).minimumScaleFactor(0.5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.green.opacity(0.08))
+        .cornerRadius(12)
+    }
 }

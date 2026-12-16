@@ -51,3 +51,6 @@ xcuserdata/
 # Logs
 *.log
 backend/requirements-py314.txt
+
+# Local database backups
+*.db.backup

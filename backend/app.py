@@ -6,6 +6,7 @@ import os
 from datetime import datetime
 import secrets
 import math
+from calendar import monthrange
 
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
@@ -175,6 +176,18 @@ def reset(token):
     return render_template("reset.html")
 
 
+def financial_intelligence(budget, spent, now):
+    days = monthrange(now.year, now.month)[1]
+    remaining_days = days - now.day + 1
+    projected = spent / now.day * days
+    return {
+        "days_remaining": remaining_days,
+        "daily_allowance": max(0, budget - spent) / remaining_days if budget > 0 else None,
+        "projected": projected,
+        "surplus": budget - projected if budget > 0 else None,
+    }
+
+
 # 🏠 Home
 @app.route("/")
 def index():
@@ -214,6 +227,7 @@ def index():
     return render_template(
         "index.html",
         expenses=data,
+        intelligence=financial_intelligence(budget, total, now),
         username=user[0],
         month_label=now.strftime("%B %Y"),
         total=total,
@@ -362,13 +376,14 @@ def analytics():
 
     # 🔮 Prediction
     prediction = None
-    current_month = datetime.now().strftime("%Y-%m")
+    now = datetime.now()
+    current_month = now.strftime("%Y-%m")
 
     if current_month in monthly_totals:
         current_spent = monthly_totals[current_month]
-        today = datetime.now().day
+        today = now.day
         if today > 0:
-            prediction = (current_spent / today) * 30
+            prediction = financial_intelligence(0, current_spent, now)["projected"]
 
     # 🧠 Insights
     insights = []

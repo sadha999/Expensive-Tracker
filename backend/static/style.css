@@ -358,3 +358,16 @@ body.et-signed-in > .et-bottom-nav {
     padding-bottom: calc(8px + max(16px, env(safe-area-inset-bottom, 0px)));
     z-index: 1000;
 }
+
+/* Financial Intelligence — scoped to the new dashboard section */
+.fi-panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px #183b2510;display:grid;gap:12px;min-width:0;}
+.fi-allowance{background:#104c35;color:#fff;border-radius:14px;padding:16px;}
+.fi-allowance small,.fi-allowance p{color:#d4eee0;font-size:13px;}
+.fi-allowance strong{display:block;font-size:clamp(24px,7vw,32px);margin:8px 0;overflow-wrap:anywhere;}
+.fi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.fi-grid>div{background:#f0f7f3;border-radius:12px;padding:12px;min-width:0;}
+.fi-grid small{display:block;color:#59675f;font-size:12px;}
+.fi-grid strong{display:block;color:#10683c;font-size:clamp(15px,4vw,20px);margin-top:8px;overflow-wrap:anywhere;}
+.fi-note{font-size:14px;line-height:1.5;color:#10683c;}
+.fi-panel .fi-warning{color:#b42323;}
+.fi-disclaimer{font-size:12px;line-height:1.5;color:#64748b;}
