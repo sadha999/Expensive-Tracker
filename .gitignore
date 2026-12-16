@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+.AppleDouble
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Private data and databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+budget.txt
+.env
+.env.*
+!.env.example
+
+# Android
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# iOS and Xcode
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.ipa
+*.xcarchive
+*.p12
+*.mobileprovision
+
+# Editors
+.vscode/
+*.iml
+
+# Logs
+*.log
+backend/requirements-py314.txt

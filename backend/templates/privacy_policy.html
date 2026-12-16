@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="et-profile"><a href="{{ url_for('profile') }}">← Back to Profile</a><h2>Privacy information</h2><div class="et-panel"><p>This development version stores usernames, email addresses, password hashes and expense records in the Flask server's SQLite database. Budget information is stored in a server-side file.</p><p>Analytics loads Chart.js from an external CDN. The current development server may use unencrypted HTTP. Do not enter sensitive financial information on an untrusted network.</p><p>This is a description of the current prototype, not a finalized privacy policy for public release.</p></div></section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+
+    <h2>✏️ Edit Expense</h2>
+
+    <form method="POST">
+
+        <input
+            type="text"
+            name="title"
+            value="{{ expense[1] }}"
+            placeholder="Expense Title"
+            required>
+
+        <input
+            type="number"
+            step="0.01"
+            name="amount"
+            value="{{ expense[2] }}"
+            placeholder="Amount (₹)"
+            required>
+
+        <select name="category" required>
+
+            <option value="Food" {% if expense[3]=="Food" %}selected{% endif %}>🍔 Food</option>
+            <option value="Transport" {% if expense[3]=="Transport" %}selected{% endif %}>🚗 Transport</option>
+            <option value="Shopping" {% if expense[3]=="Shopping" %}selected{% endif %}>🛍 Shopping</option>
+            <option value="Bills" {% if expense[3]=="Bills" %}selected{% endif %}>💡 Bills</option>
+            <option value="Health" {% if expense[3]=="Health" %}selected{% endif %}>💊 Health</option>
+            <option value="Gym" {% if expense[3]=="Gym" %}selected{% endif %}>🏋️ Gym</option>
+            <option value="Education" {% if expense[3]=="Education" %}selected{% endif %}>📚 Education</option>
+            <option value="Electronics" {% if expense[3]=="Electronics" %}selected{% endif %}>💻 Electronics</option>
+            <option value="Travel" {% if expense[3]=="Travel" %}selected{% endif %}>✈️ Travel</option>
+            <option value="Entertainment" {% if expense[3]=="Entertainment" %}selected{% endif %}>🎮 Entertainment</option>
+            <option value="Other" {% if expense[3]=="Other" %}selected{% endif %}>📦 Other</option>
+
+        </select>
+
+        <input
+            type="date"
+            name="date"
+            value="{{ expense[4] }}"
+            required>
+
+        <button type="submit">
+            💾 Update Expense
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

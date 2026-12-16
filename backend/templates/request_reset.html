@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+
+    <h2 style="text-align:center;">🔑 Forgot Password</h2>
+
+    <p style="text-align:center;color:#666;margin-bottom:25px;">
+        Enter your username below to reset your password.
+    </p>
+
+    {% if error %}
+        <div style="
+            background:#ffebee;
+            color:#c62828;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:15px;
+            text-align:center;
+            font-weight:bold;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <label><strong>Username</strong></label>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter your username"
+            required>
+
+        <button type="submit">
+            🔑 Continue
+        </button>
+
+    </form>
+
+    <div style="margin-top:20px;text-align:center;">
+
+        Remember your password?
+
+        <a href="/login">
+            Login Here
+        </a>
+
+        <br><br>
+
+        Don't have an account?
+
+        <a href="/register">
+            Register Here
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

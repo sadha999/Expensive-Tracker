@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+</head>
+
+<body{% if session.get('user_id') %} class="et-signed-in"{% endif %}>
+
+    <div class="container">
+
+        {% if session.get('user_id') %}
+
+        {% if request.endpoint != 'index' %}<h1>💰 Expense Tracker</h1>{% endif %}
+
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    {% if session.get('user_id') %}
+        <nav class="et-bottom-nav" aria-label="Main navigation">
+        {% for endpoint, label, symbol in [('index','Home','⌂'),('add','Add','⊕'),('analytics','Analytics','▥'),('profile','Profile','♙')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (endpoint == 'profile' and request.endpoint in ['edit_profile','change_password','privacy_policy']) %}aria-current="page"{% endif %}><span aria-hidden="true">{{ symbol }}</span>{{ label }}</a>
+        {% endfor %}
+        </nav>
+    {% endif %}
+
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account already exists | Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="account-exists-page">
+    <main class="account-exists-card">
+        <div class="account-exists-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M2 21v-2a7 7 0 0 1 14 0v2M16 11l2 2 4-4"/>
+            </svg>
+        </div>
+        <h1>Account already exists</h1>
+        <p>This username is already registered. Log in to access your expenses, or choose a different username.</p>
+        <a class="account-exists-primary" href="{{ url_for('login') }}">Log In</a>
+        <a class="account-exists-secondary" href="{{ url_for('register') }}">Choose Another Username</a>
+        <footer>Expense Tracker<br>Manage your money smarter.</footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account | Expense Tracker</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #182b23; background: #f4f8f5; }
+main { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 20px; }
+.brand { text-align: center; margin-bottom: 24px; }
+.logo { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 12px; border-radius: 18px; background: #16834c; color: white; }
+.brand strong { font-size: 22px; color: #16834c; }
+p { color: #596b62; line-height: 1.5; }
+.brand p { margin: 6px 0 0; font-size: 14px; }
+.panel { width: 100%; max-width: 420px; padding: 26px 22px; background: white; border-radius: 22px; box-shadow: 0 8px 32px #163e2510; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.subtitle { font-size: 14px; margin: 0 0 24px; }
+label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.field { display: flex; align-items: center; gap: 10px; border: 1px solid #d5dfd9; border-radius: 11px; padding: 0 12px; margin-bottom: 18px; color: #687c71; }
+.field:focus-within { border-color: #16834c; box-shadow: 0 0 0 3px #16834c18; }
+.field svg { flex-shrink: 0; }
+input { min-width: 0; width: 100%; border: 0; background: transparent; padding: 15px 0; font: inherit; font-size: 16px; color: #182b23; outline: none; }
+button { font: inherit; cursor: pointer; }
+.toggle { border: 0; background: transparent; color: #16834c; padding: 12px 0; font-size: 13px; font-weight: bold; }
+.submit { width: 100%; border: 0; background: #16834c; color: white; border-radius: 11px; padding: 15px; font-weight: bold; }
+.submit:hover { background: #116b3e; }
+button:focus-visible, a:focus-visible { outline: 3px solid #16834c; outline-offset: 3px; }
+.login { text-align: center; font-size: 14px; margin: 20px 0 0; }
+a { color: #16834c; font-weight: bold; }
+footer { margin-top: 24px; color: #596b62; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+<div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9V6a3 3 0 0 1 3-3h11"/><path d="M21 11h-5a3 3 0 0 0 0 6h5"/><path d="M16 14h.01"/></svg></div>
+<strong>Expense Tracker</strong><p>Manage your money smarter.</p>
+</header>
+<section class="panel" aria-labelledby="heading">
+<h1 id="heading">Create Account</h1>
+<p class="subtitle">Start your financial journey today.</p>
+<form method="POST" action="{{ url_for('register') }}">
+<label for="username">Username</label>
+<div class="field"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required></div>
+<label for="email">Email address</label>
+<div class="field"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required></div>
+<label for="password">Password</label>
+<div class="field"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" required><button class="toggle" type="button" id="toggle" aria-controls="password" aria-pressed="false">Show</button></div>
+<button class="submit" type="submit">Create Account</button>
+</form>
+<p class="login">Already have an account? <a href="{{ url_for('login') }}">Log In</a></p>
+</section>
+<footer>Track. Save. Grow.</footer>
+</main>
+<script>
+const password = document.getElementById('password');
+const toggle = document.getElementById('toggle');
+toggle.addEventListener('click', () => {
+  const show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  toggle.textContent = show ? 'Hide' : 'Show';
+  toggle.setAttribute('aria-pressed', String(show));
+});
+</script>
+</body>
+</html>
