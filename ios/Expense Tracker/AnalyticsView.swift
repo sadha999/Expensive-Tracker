@@ -138,7 +138,9 @@ struct AnalyticsView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
 
-                    if budgetPercentage > 100 {
+                    if expenseManager.monthlyBudget <= 0 {
+                        Text("Set a monthly budget on the dashboard.").foregroundColor(.secondary)
+                    } else if budgetPercentage > 100 {
 
                         Text("⚠️ Budget exceeded by ₹\(Int(expenseManager.currentMonthSpent - expenseManager.monthlyBudget))")
                             .foregroundColor(.red)

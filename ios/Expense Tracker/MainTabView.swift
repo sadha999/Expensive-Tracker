@@ -20,6 +20,10 @@ struct MainTabView: View {
 
             }
 
+            NavigationStack { AddExpenseView() }
+                .environmentObject(expenseManager)
+                .tabItem { Label("Add", systemImage: "plus.circle.fill") }
+
             NavigationStack {
 
                 AnalyticsView()
@@ -32,6 +36,9 @@ struct MainTabView: View {
 
             }
             
+            NavigationStack { DreamsView() }
+                .tabItem { Label("Dreams", systemImage: "target") }
+
             NavigationStack {
 
                 ProfileView()

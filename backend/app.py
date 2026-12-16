@@ -3,7 +3,8 @@ from flask import Flask, render_template, request, redirect, session, url_for, a
 import sqlite3
 from collections import defaultdict
 import os
-from datetime import datetime
+from datetime import datetime, date, timedelta
+from decimal import Decimal, InvalidOperation
 import secrets
 import math
 from calendar import monthrange
@@ -36,6 +37,17 @@ def init_db():
         user_id INTEGER
     )""")
 
+    cur.executescript("""
+        CREATE TABLE IF NOT EXISTS user_budgets (
+            user_id INTEGER PRIMARY KEY, monthly_budget REAL NOT NULL DEFAULT 0 CHECK(monthly_budget >= 0),
+            FOREIGN KEY(user_id) REFERENCES users(id));
+        CREATE TABLE IF NOT EXISTS savings_goals (
+            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+            title TEXT NOT NULL, target_cents INTEGER NOT NULL CHECK(target_cents > 0), target_date TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS savings_entries (
+            id INTEGER PRIMARY KEY, goal_id INTEGER NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE,
+            cents INTEGER NOT NULL CHECK(cents != 0), created_at TEXT NOT NULL);
+    """)
     conn.commit()
     conn.close()
 
@@ -216,13 +228,9 @@ def index():
     ]
     total = sum(r[2] for r in rows if r[4][:7] == month)
     amounts = [r[2] for r in rows]
-    try:
-        with open("budget.txt", "r") as f:
-            budget = float(f.read())
-        if not math.isfinite(budget) or budget < 0:
-            budget = 0
-    except (OSError, ValueError):
-        budget = 0
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        row = conn.execute("SELECT monthly_budget FROM user_budgets WHERE user_id=?", (session["user_id"],)).fetchone()
+        budget = row[0] if row else 0
     percent = total / budget * 100 if budget > 0 else 0
     return render_template(
         "index.html",
@@ -232,6 +240,7 @@ def index():
         month_label=now.strftime("%B %Y"),
         total=total,
         budget=budget,
+        csrf=profile_token(),
         remaining=max(0, budget - total),
         overspent=max(0, total - budget) if budget else 0,
         percent=percent,
@@ -249,14 +258,15 @@ def index():
 def set_budget():
     if "user_id" not in session:
         return redirect("/login")
+    verify_profile_token()
     try:
         budget = float(request.form.get("budget", ""))
         if not math.isfinite(budget) or budget < 0:
             raise ValueError
     except ValueError:
         return redirect(url_for("index", budget_error=1))
-    with open("budget.txt", "w") as f:
-        f.write(str(budget))
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
+        conn.execute("INSERT INTO user_budgets(user_id, monthly_budget) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET monthly_budget=excluded.monthly_budget", (session["user_id"], budget))
     return redirect("/")
 
 
@@ -525,6 +535,72 @@ def change_password():
 @app.route("/privacy")
 def privacy_policy():
     return render_template("privacy_policy.html")
+
+
+
+# Dream Purchase Tracker: integer paise, independent of expenses.
+def money_cents(value):
+    try:
+        amount = Decimal(value)
+        if not amount.is_finite() or not 0 < amount <= Decimal("1000000000") or amount != amount.quantize(Decimal("0.01")):
+            raise ValueError
+        return int(amount * 100)
+    except (InvalidOperation, ValueError):
+        raise ValueError("Enter a positive amount with at most two decimal places.")
+
+
+@app.route("/dreams", methods=["GET", "POST"])
+def dreams():
+    user = profile_user()
+    if not user:
+        return redirect("/login")
+    error = None
+    today = date.today()
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        if request.method == "POST":
+            verify_profile_token()
+            try:
+                with conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    action = request.form.get("action")
+                    if action == "create":
+                        title = request.form.get("title", "").strip()
+                        target = money_cents(request.form.get("amount", ""))
+                        deadline = date.fromisoformat(request.form.get("deadline", ""))
+                        if not title or len(title) > 100 or deadline < today:
+                            raise ValueError("Enter a goal name and a target date today or later.")
+                        conn.execute("INSERT INTO savings_goals(user_id,title,target_cents,target_date) VALUES (?,?,?,?)", (user[0],title,target,deadline.isoformat()))
+                    elif action in ("deposit", "withdraw", "delete"):
+                        goal = conn.execute("SELECT * FROM savings_goals WHERE id=? AND user_id=?", (request.form.get("goal_id"),user[0])).fetchone()
+                        if not goal:
+                            abort(404)
+                        if action == "delete":
+                            conn.execute("DELETE FROM savings_goals WHERE id=? AND user_id=?", (goal["id"],user[0]))
+                        else:
+                            cents = money_cents(request.form.get("amount", ""))
+                            saved = conn.execute("SELECT COALESCE(SUM(cents),0) FROM savings_entries WHERE goal_id=?", (goal["id"],)).fetchone()[0]
+                            if action == "withdraw":
+                                if cents > saved:
+                                    raise ValueError("Withdrawal exceeds saved amount.")
+                                cents = -cents
+                            conn.execute("INSERT INTO savings_entries(goal_id,cents,created_at) VALUES (?,?,?)", (goal["id"],cents,datetime.now().isoformat(timespec="seconds")))
+                    else:
+                        abort(400)
+                return redirect(url_for("dreams"))
+            except ValueError as exc:
+                error = str(exc)
+        goals = []
+        for row in conn.execute("SELECT * FROM savings_goals WHERE user_id=? ORDER BY id DESC", (user[0],)):
+            goal = dict(row)
+            history = conn.execute("SELECT * FROM savings_entries WHERE goal_id=? ORDER BY id DESC", (row["id"],)).fetchall()
+            saved = sum(entry["cents"] for entry in history)
+            remaining = max(0,row["target_cents"]-saved)
+            days = max(0,(date.fromisoformat(row["target_date"])-today).days)
+            goal.update(saved=saved,remaining=remaining,progress=min(100,saved/row["target_cents"]*100),days=days,daily=remaining/max(1,days),monthly=remaining/max(1,days)*30.4375 if days >= 31 else remaining,history=history)
+            goals.append(goal)
+    return render_template("dreams.html", goals=goals, error=error, today=today.isoformat(), csrf=profile_token())
 
 
 if __name__ == "__main__":

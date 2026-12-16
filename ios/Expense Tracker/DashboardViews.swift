@@ -5,6 +5,8 @@ struct DashboardView: View {
     @EnvironmentObject var authManager: AuthManager
     @EnvironmentObject var expenseManager: ExpenseManager
     @State private var expandedExpenseID: UUID?
+    @State private var budgetText = ""
+    @State private var showBudget = false
 
     // MARK: - Greeting
 
@@ -139,7 +141,7 @@ struct DashboardView: View {
                             .tint(.white)
                             .scaleEffect(x: 1, y: 2)
 
-                        Text(String(format: "%.2f%% of budget used", expenseManager.currentMonthSpent / expenseManager.monthlyBudget * 100))
+                        Text(String(format: "%.2f%% of budget used", expenseManager.monthlyBudget > 0 ? expenseManager.currentMonthSpent / expenseManager.monthlyBudget * 100 : 0))
                             .font(.caption)
                             .foregroundColor(.white.opacity(0.9))
 
@@ -157,6 +159,21 @@ struct DashboardView: View {
                 .cornerRadius(25)
                 .shadow(radius: 8)
 
+
+                Button {
+                    budgetText = String(format: "%.2f", expenseManager.monthlyBudget)
+                    showBudget = true
+                } label: {
+                    Label("Set monthly budget", systemImage: "wallet.pass")
+                        .frame(maxWidth: .infinity)
+                }.buttonStyle(.bordered).tint(.green)
+                .alert("Monthly budget (₹)", isPresented: $showBudget) {
+                    TextField("Amount", text: $budgetText).keyboardType(.decimalPad)
+                    Button("Save") {
+                        if let amount = Double(budgetText) { expenseManager.setMonthlyBudget(amount) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                }
 
                 FinancialIntelligenceCard(expenseManager: expenseManager)
 

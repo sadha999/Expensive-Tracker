@@ -46,7 +46,20 @@ class ExpenseManager: ObservableObject {
     
     @Published var expenses: [Expense] = []
     
-    let monthlyBudget: Double = 30000
+    @Published private(set) var monthlyBudget: Double = 0
+
+    func setMonthlyBudget(_ value: Double) {
+        guard let user = currentUser, value.isFinite, value >= 0, value <= 1000000000 else { return }
+        UserDefaults.standard.set(value, forKey: "MonthlyBudget_\(user.id.uuidString)")
+        monthlyBudget = value
+    }
+
+    private func loadBudget() {
+        guard let user = currentUser else { monthlyBudget = 0; return }
+        let defaults = UserDefaults.standard
+        let key = "MonthlyBudget_\(user.id.uuidString)"
+        monthlyBudget = defaults.object(forKey: key) == nil ? 0 : defaults.double(forKey: key)
+    }
     
     
     
@@ -54,6 +67,7 @@ class ExpenseManager: ObservableObject {
     
     init() {
         
+        loadBudget()
         loadExpenses()
         
         NotificationCenter.default.addObserver(
@@ -62,6 +76,7 @@ class ExpenseManager: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             
+            self?.loadBudget()
             self?.loadExpenses()
             
         }
@@ -138,7 +153,8 @@ class ExpenseManager: ObservableObject {
     
     var budgetProgress: Double {
         
-        min(
+        guard monthlyBudget > 0 else { return 0 }
+        return min(
             max(0, currentMonthSpent / monthlyBudget),
             1.0
         )
